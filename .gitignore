@@ -1,9 +1,25 @@
+# Gradle
 build/
-bin/
 .gradle/
-*~
+
+# Eclipse
 .settings/
 .project
 .classpath
+bin/
 
+# IntelliJ
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# Misc
+*~
+*.tmp
+*.bak
+*.swp
+*.swo
+*.orig
 .idea/

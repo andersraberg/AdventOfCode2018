@@ -1,81 +1,54 @@
-buildscript {
-    repositories {
-        maven {
-            url "${artifactory_contextUrl}/gradle-dev"
-            credentials {
-                username = "${artifactory_user}"
-                password = "${artifactory_password}"
-            }
-        }
-        
-    }
-
-}
-
 plugins {
     id "java"
     id "application"
     id "eclipse"
     id "jacoco"
-    id "org.sonarqube" version "4.4.1.3373"
-    id "com.jfrog.artifactory" version "4.10.0"
-    id "maven-publish"
+    alias(libs.plugins.sonarqube)
+    alias(libs.plugins.dependencyanalysis)
 }
 
-publishing {
-    publications {
-        tarzip(MavenPublication) {
-            groupId = group
-	    artifactId = project.getName()
-	    version = project.version
-	    artifact("$buildDir/distributions/${project.getName()}-${project.version}.tar")
-	    artifact("$buildDir/distributions/${project.getName()}-${project.version}.zip")
-        }
-    }
-}
-
-artifactoryPublish {
-    publications(publishing.publications.tarzip)
-}
-
-artifactory {
-    contextUrl = "${artifactory_contextUrl}"
-    publish {
-        repository {
-            repoKey = 'gradle-dev-local'
-            username = "${artifactory_user}"
-            password = "${artifactory_password}"
-            maven = true
-            
-        }
-    }
-    
-    resolve {
-        repository {
-            repoKey = 'gradle-dev'
-            username = "${artifactory_user}"
-            password = "${artifactory_password}"
-            maven = true
-            
-        }
-    }
+repositories {
+    mavenCentral()
+    google()
 }
 
 jacoco {
     applyTo run
 }
 
-task applicationCodeCoverageReport(type:JacocoReport) {
-    executionData run
-    sourceSets sourceSets.main
+jacocoTestReport {
+    reports {
+        xml.required = true
+        html.required = false
+        csv.required = false
 }
+
+}
+
+version = providers.environmentVariable("BUILD_NUMBER").orElse("1.0-SNAPSHOT")
 
 dependencies {
-    testImplementation 'junit:junit:4.12'
+    implementation libs.guava
+    implementation libs.commonsMath
+    testImplementation libs.junitJupiterApi
+    testRuntimeOnly libs.junitJupiterEngine
+    testRuntimeOnly libs.junitPlatformLauncher
 }
 
-mainClassName = 'se.anders_raberg.adventofcode2018.DaysMain'
+application {
+    mainClass = 'se.anders_raberg.adventofcode2018.DaysMain'
 
-applicationDistribution.from("$projectDir/inputs") {
-    into "inputs"
+    applicationDistribution.from("$projectDir/inputs") {
+        into "inputs"
+    }
+}
+
+test {
+	useJUnitPlatform()
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
 }

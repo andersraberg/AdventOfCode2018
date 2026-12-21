@@ -1,11 +1,18 @@
 node {
+    env.GRADLE_USER_HOME = "${WORKSPACE}/.gradle"
+
     git 'https://github.com/andersraberg/AdventOfCode2018.git'
+
+    dir('../common-catalog') {
+        git 'https://github.com/andersraberg/common-catalog.git'
+    }
+
     stage('Build') {
-        sh './gradlew clean build -Pversion=$BUILD_NUMBER --profile'
+        sh './gradlew clean build -Pversion=$BUILD_NUMBER --profile --configuration-cache --build-cache'
     }
     
     stage('Run') {
-        sh './gradlew run -Pversion=$BUILD_NUMBER'
+        sh './gradlew run'
     }
 
     stage('Code coverage') {
@@ -19,12 +26,7 @@ node {
  
     stage('Sonar') {
         withSonarQubeEnv() {
-            sh './gradlew sonarqube -Dsonar.projectKey=AdventofCode2018 -Pversion=$BUILD_NUMBER'
+            sh './gradlew sonar -Dsonar.projectKey=AdventofCode2018 -Pversion=$BUILD_NUMBER'
         }
     }
-
-    stage('Publish') {
-        sh './gradlew artifactoryPublish -Pversion=$BUILD_NUMBER'
-    }
-
 }
